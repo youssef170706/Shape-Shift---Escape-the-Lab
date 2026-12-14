@@ -1,0 +1,38 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Build Shape Shift",
+      "type": "shell",
+      "command": "C:\\msys64\\mingw64\\bin\\g++.exe",
+      "args": [
+        "-std=c++11",
+        "-O2",
+        "-Wall",
+        "-o",
+        "ShapeShift.exe",
+        "src/main.cpp",
+        "src/Game.cpp",
+        "src/Level.cpp",
+        "src/Player.cpp",
+        "src/Collision.cpp",
+        "src/Input.cpp",
+        "src/Render.cpp",
+        "src/Sprites.cpp",
+        "src/UI.cpp",
+        "src/Audio.cpp",
+        "-lfreeglut",
+        "-lopengl32",
+        "-lglu32",
+        "-lwinmm"
+      ],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": [
+        "$gcc"
+      ]
+    }
+  ]
+}
