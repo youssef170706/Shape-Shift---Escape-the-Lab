@@ -13,21 +13,9 @@ const Sprite8 SPR_GATE = {{
     "kpPkkPpk", "kpPkkPpk", "kpPkkPpk", "kpPkkPpk",
     "kpPkkPpk", "kpPkkPpk", "kpPkkPpk", "kpPkkPpk" }};
 
-const Sprite8 SPR_HEAVY = {{
-    "yykkyykk", "ykkyykky", "kkyykkyy", "kyykkyyk",
-    "yykkyykk", "ykkyykky", "kkyykkyy", "kyykkyyk" }};
-
 const Sprite8 SPR_PLATE = {{
     "bbBBbbBB", "bBBbbBBb", "BBbbBBbb", "BbbBBbbB",
     "bbBBbbBB", "bBBbbBBb", "BBbbBBbb", "BbbBBbbB" }};
-
-const Sprite8 SPR_MIRROR = {{
-    "PPPPPPPP", "PppwpppP", "PpwwpppP", "PwwwwwpP",
-    "PwwwwwpP", "PpwwpppP", "PppwpppP", "PPPPPPPP" }};
-
-const Sprite8 SPR_NORMAL = {{
-    "GGGGGGGG", "GgggwggG", "GgggwwgG", "GgwwwwwG",
-    "GgwwwwwG", "GgggwwgG", "GgggwggG", "GGGGGGGG" }};
 
 const Sprite8 SPR_EXIT1 = {{
     "..cccc..", ".cwwwwc.", "cwwbbwwc", "cwbbbbwc",
@@ -37,14 +25,6 @@ const Sprite8 SPR_EXIT2 = {{
     "..cccc..", ".cbbbbc.", "cbbwwbbc", "cbwwwwbc",
     "cbwwwwbc", "cbbwwbbc", ".cbbbbc.", "..cccc.." }};
 
-const Sprite8 SPR_DRONE1 = {{
-    "..kkkk..", ".krrrrk.", "krwwwwrk", "krwkkwrk",
-    "krwwwwrk", ".krrrrk.", ".k.oo.k.", "k..oo..k" }};
-
-const Sprite8 SPR_DRONE2 = {{
-    "..kkkk..", ".krrrrk.", "krwwwwrk", "krwkkwrk",
-    "krwwwwrk", ".krrrrk.", "k.koo.k.", ".k.oo.k." }};
-
 const Sprite8 SPR_CONSOLE = {{
     "kkkkkkkk", "kBBBBBBk", "kBcBwBck", "kBBgBBBk",
     "kBBBBrBk", "kkkkkkkk", "kdlldllk", "kddddddk" }};
@@ -53,22 +33,41 @@ const Sprite8 SPR_TUBE = {{
     "..kkkk..", ".kwgggk.", ".kgggGk.", ".kggGGk.",
     ".kgGGgk.", ".kGGggk.", ".kkkkkk.", "kdddddk." }};
 
+const Sprite8 SPR_HEART_FULL = {{
+    ".rr..rr.", "rwwrrRrr", "rwrRRrRr", "rrrrrrrr",
+    ".rrRRrr.", "..rRRr..", "...rr...", "........" }};
+
+const Sprite8 SPR_HEART_EMPTY = {{
+    ".dd..dd.", "d..dd..d", "d......d", "d......d",
+    ".d....d.", "..d..d..", "...dd...", "........" }};
+
+// Patrol Robot enemy (security red/steel robot with glowing visor)
+const Sprite8 SPR_ROBOT1 = {{
+    "..kkkk..", ".kddddk.", "kdrrrrdk", "krwrrwrk",
+    "kddddddk", "kdRkkRdk", ".kdDDdk.", "kD.kk.Dk" }};
+
+const Sprite8 SPR_ROBOT2 = {{
+    "..kkkk..", ".kddddk.", "kdrrrrdk", "krwrrwrk",
+    "kddddddk", "kdRkkRdk", ".kDDddk.", ".kDkkDk." }};
+
 static bool SetPalette(char c, float a) {
     switch (c) {
-        case 'k': glColor4f(0.04f, 0.04f, 0.08f, a); return true;
+        case 'k': glColor4f(0.04f, 0.05f, 0.10f, a); return true;
         case 'w': glColor4f(0.96f, 0.96f, 0.96f, a); return true;
         case 'l': glColor4f(0.70f, 0.72f, 0.80f, a); return true;
         case 'd': glColor4f(0.35f, 0.37f, 0.45f, a); return true;
         case 'D': glColor4f(0.22f, 0.23f, 0.30f, a); return true;
-        case 'r': glColor4f(0.90f, 0.20f, 0.20f, a); return true;
+        case 'r': glColor4f(0.92f, 0.22f, 0.22f, a); return true;
         case 'R': glColor4f(0.60f, 0.10f, 0.12f, a); return true;
         case 'o': glColor4f(1.00f, 0.60f, 0.15f, a); return true;
         case 'y': glColor4f(1.00f, 0.88f, 0.25f, a); return true;
         case 'g': glColor4f(0.25f, 0.85f, 0.40f, a); return true;
         case 'G': glColor4f(0.10f, 0.50f, 0.25f, a); return true;
-        case 'c': glColor4f(0.25f, 0.85f, 0.95f, a); return true;
+        case 'c': glColor4f(0.25f, 0.88f, 0.96f, a); return true;
+        case 't': glColor4f(0.14f, 0.65f, 0.68f, a); return true;
+        case 'T': glColor4f(0.09f, 0.42f, 0.48f, a); return true;
         case 'b': glColor4f(0.20f, 0.45f, 0.90f, a); return true;
-        case 'B': glColor4f(0.10f, 0.20f, 0.50f, a); return true;
+        case 'B': glColor4f(0.08f, 0.16f, 0.38f, a); return true;
         case 'p': glColor4f(0.85f, 0.30f, 0.90f, a); return true;
         case 'P': glColor4f(0.50f, 0.15f, 0.60f, a); return true;
     }
@@ -89,28 +88,93 @@ void DrawSprite8(const Sprite8& s, float x, float y, float alpha, char swapFrom,
     glEnd();
 }
 
-/* The player is asymmetric on purpose (orange battery on the left, eyes on the
-   right) so a reflection is clearly visible. */
-static char PlayerPixel(int c, int r) {
-    if (r == 0 || r == 9 || c == 0 || c == 19) return 'k';
-    if (r >= 3 && r <= 5) {
-        if (c >= 11 && c <= 13) return (c == 13) ? 'k' : 'w';
-        if (c >= 15 && c <= 17) return (c == 17) ? 'k' : 'w';
-    }
-    if (r >= 2 && r <= 7 && c >= 2 && c <= 5) return (c == 2 || r == 2) ? 'y' : 'o';
-    if (r == 1 && c >= 1 && c <= 4) return 'w';
-    if (r >= 7) return 'b';
-    return 'c';
-}
+/*
+Small Lab Robot ("Bolt" - Alternative A):
+12 x 14 pixel art grid:
+- Glowing yellow/orange antenna on top
+- Teal head/body with dark screen face and cyan eyes
+- Yellow chest trim + red/yellow status lights
+- Grey animated treads at the bottom
+*/
+static const char* ROBOT_DOWN[14] = {
+    ".....yy.....",
+    ".....kk.....",
+    "..kkkkkkkk..",
+    ".kttttttttk.",
+    ".ktBBBBBBtk.",
+    ".ktBcBBcBtk.",
+    ".ktBBBBBBtk.",
+    ".kkyyyyyykk.",
+    ".kttrtttytk.",
+    ".kttttttttk.",
+    "..kkkkkkkk..",
+    ".kddDddDddk.",
+    ".kDddDddDdk.",
+    "..kkkkkkkk.."
+};
 
-void DrawPlayerSprite() {
+static const char* ROBOT_UP[14] = {
+    ".....yy.....",
+    ".....kk.....",
+    "..kkkkkkkk..",
+    ".kttttttttk.",
+    ".ktTTTTTTtk.",
+    ".ktTTTTTTtk.",
+    ".ktTTTTTTtk.",
+    ".kkyyyyyykk.",
+    ".ktTTTTTTtk.",
+    ".kttttttttk.",
+    "..kkkkkkkk..",
+    ".kddDddDddk.",
+    ".kDddDddDdk.",
+    "..kkkkkkkk.."
+};
+
+static const char* ROBOT_SIDE[14] = {
+    ".....yy.....",
+    ".....kk.....",
+    "..kkkkkkkk..",
+    ".kttttttttk.",
+    ".kttBBBBBBk.",
+    ".kttBcBBcBk.",
+    ".kttBBBBBBk.",
+    ".kkyyyyyykk.",
+    ".ktttttrytk.",
+    ".kttttttttk.",
+    "..kkkkkkkk..",
+    ".kddDddDddk.",
+    ".kDddDddDdk.",
+    "..kkkkkkkk.."
+};
+
+void DrawSmallLabRobot(int facing, bool moving, float animTime) {
+    const char** rows = ROBOT_DOWN;
+    bool flipX = false;
+    if (facing == 1) rows = ROBOT_UP;
+    else if (facing == 2) { rows = ROBOT_SIDE; flipX = true; }
+    else if (facing == 3) { rows = ROBOT_SIDE; flipX = false; }
+
+    bool blinkAnt = ((int)(animTime * 3.0f) % 4) == 0;
+    bool treadSwap = moving && (((int)(animTime * 10.0f) % 2) == 1);
+
     glBegin(GL_QUADS);
-    for (int r = 0; r < 10; r++)
-        for (int c = 0; c < 20; c++) {
-            SetPalette(PlayerPixel(c, r), 1.0f);
-            float px = -10.0f + c, py = 5.0f - r - 1.0f;       // row 0 is the top row
-            glVertex2f(px, py);     glVertex2f(px + 1, py);
-            glVertex2f(px + 1, py + 1);  glVertex2f(px, py + 1);
+    for (int r = 0; r < 14; r++) {
+        for (int c = 0; c < 12; c++) {
+            int sc = flipX ? (11 - c) : c;
+            char ch = rows[r][sc];
+            if (r == 0 && blinkAnt && ch == 'y') ch = 'o';
+            if ((r == 11 || r == 12) && treadSwap) {
+                if (ch == 'd') ch = 'D';
+                else if (ch == 'D') ch = 'd';
+            }
+            if (!SetPalette(ch, 1.0f)) continue;
+            float px = -6.0f + c;
+            float py = 6.0f - r;
+            glVertex2f(px, py);
+            glVertex2f(px + 1.0f, py);
+            glVertex2f(px + 1.0f, py + 1.0f);
+            glVertex2f(px, py + 1.0f);
         }
+    }
     glEnd();
 }

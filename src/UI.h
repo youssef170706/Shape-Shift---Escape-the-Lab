@@ -10,8 +10,10 @@ float PixelTextWidth(const char* s, float px);
 
 void DrawHUD();
 void DrawMenuScreen();
+void DrawSettingsScreen();
 void DrawHelpScreen();
 void DrawIntroOverlay();
+void DrawPuzzleOverlay();
 void DrawPauseOverlay();
 void DrawGameOverScreen();
 void DrawWinScreen();

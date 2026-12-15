@@ -9,12 +9,13 @@ so no image files or external libraries are needed.
 
 struct Sprite8 { const char* rows[8]; };
 
-extern const Sprite8 SPR_KEY, SPR_DOOR, SPR_GATE, SPR_HEAVY, SPR_PLATE, SPR_MIRROR, SPR_NORMAL;
-extern const Sprite8 SPR_EXIT1, SPR_EXIT2, SPR_DRONE1, SPR_DRONE2, SPR_CONSOLE, SPR_TUBE;
+extern const Sprite8 SPR_KEY, SPR_DOOR, SPR_GATE, SPR_PLATE;
+extern const Sprite8 SPR_EXIT1, SPR_EXIT2, SPR_CONSOLE, SPR_TUBE;
+extern const Sprite8 SPR_HEART_FULL, SPR_HEART_EMPTY, SPR_ROBOT1, SPR_ROBOT2;
 
 /** Draws a sprite with its bottom-left corner at (x,y). swapFrom/swapTo replace one palette colour. */
 void DrawSprite8(const Sprite8& s, float x, float y, float alpha = 1.0f, char swapFrom = 0, char swapTo = 0);
-/** The player's 20 x 10 pixel-art body, drawn centred on the origin (call inside the transform). */
-void DrawPlayerSprite();
+/** Draws the Small Lab Robot ("Bolt") centred on (0,0) in simple pixel art. */
+void DrawSmallLabRobot(int facing, bool moving, float animTime);
 
 #endif

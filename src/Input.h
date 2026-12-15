@@ -9,6 +9,7 @@ void OnSpecialKeyPress(int key, int x, int y);
 void OnSpecialKeyRelease(int key, int x, int y);
 void OnMouseButton(int button, int state, int x, int y);
 void OnMouseMove(int x, int y);
+void OnMouseDrag(int x, int y);
 void OnMenu(int id);
 void CreateGamePopupMenu();
 

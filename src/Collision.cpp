@@ -94,5 +94,55 @@ bool PlayerHitsSolid(const Player& p, const Room& room) {
         if (!room.gates[i].open && PolyRectOverlap(poly, room.gates[i].r)) return true;
     for (size_t i = 0; i < room.doors.size(); i++)
         if (!room.doors[i].open && PolyRectOverlap(poly, room.doors[i].r)) return true;
+    if (!room.finalGate.unlocked && room.finalGate.r.w > 0 && PolyRectOverlap(poly, room.finalGate.r))
+        return true;
     return false;
+}
+
+static bool PointInRect(Vec2 pt, const Rect& r) {
+    return pt.x >= r.x && pt.x <= r.x + r.w && pt.y >= r.y && pt.y <= r.y + r.h;
+}
+
+bool PointHitsSolid(Vec2 pt, const Room& room) {
+    if (pt.x < 0 || pt.y < 0 || pt.x >= WORLD_W || pt.y >= WORLD_H) return true;
+    int c = (int)floorf(pt.x / TILE);
+    int r = GRID_H - 1 - (int)floorf(pt.y / TILE);
+    if (c < 0 || c >= GRID_W || r < 0 || r >= GRID_H) return true;
+    if (IsSolidTile(room.tiles[r][c])) return true;
+    for (size_t i = 0; i < room.gates.size(); i++)
+        if (!room.gates[i].open && PointInRect(pt, room.gates[i].r)) return true;
+    for (size_t i = 0; i < room.doors.size(); i++)
+        if (!room.doors[i].open && PointInRect(pt, room.doors[i].r)) return true;
+    if (!room.finalGate.unlocked && room.finalGate.r.w > 0 && PointInRect(pt, room.finalGate.r))
+        return true;
+    return false;
+}
+
+bool LineOfSightClear(Vec2 a, Vec2 b, const Room& room) {
+    float dx = b.x - a.x, dy = b.y - a.y;
+    float dist = sqrtf(dx * dx + dy * dy);
+    if (dist < 1.0f) return true;
+    int steps = (int)ceilf(dist / 2.0f);
+    for (int i = 1; i < steps; i++) {
+        float t = (float)i / (float)steps;
+        Vec2 pt = { a.x + dx * t, a.y + dy * t };
+        if (PointHitsSolid(pt, room)) return false;
+    }
+    return true;
+}
+
+Vec2 CastLaserRay(Vec2 origin, Vec2 dir, float maxDist, const Room& room, const Player& player, bool& hitPlayer) {
+    hitPlayer = false;
+    Rect pr = GetPlayerRect(player);
+    float step = 1.5f;
+    for (float d = 2.0f; d <= maxDist; d += step) {
+        Vec2 pt = { origin.x + dir.x * d, origin.y + dir.y * d };
+        if (PointHitsSolid(pt, room)) return pt;
+        if (PointInRect(pt, pr)) {
+            hitPlayer = true;
+            return pt;
+        }
+    }
+    Vec2 end = { origin.x + dir.x * maxDist, origin.y + dir.y * maxDist };
+    return end;
 }

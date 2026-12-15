@@ -37,8 +37,10 @@ void OnKeyRelease(unsigned char key, int x, int y) {
 void OnSpecialKeyPress(int key, int x, int y) {
     (void)x; (void)y;
     if (key >= 0 && key < 256) gSpecial[key] = true;
-    if (key == GLUT_KEY_UP)   HandleMenuNav(-1);
-    if (key == GLUT_KEY_DOWN) HandleMenuNav(1);
+    if (key == GLUT_KEY_UP)    HandleMenuNav(-1);
+    if (key == GLUT_KEY_DOWN)  HandleMenuNav(1);
+    if (key == GLUT_KEY_LEFT)  HandleMenuHorizontal(-1);
+    if (key == GLUT_KEY_RIGHT) HandleMenuHorizontal(1);
 }
 
 void OnSpecialKeyRelease(int key, int x, int y) {
@@ -55,6 +57,11 @@ static void ToWorld(int mx, int my, float& wx, float& wy) {
 void OnMouseMove(int x, int y) {
     float wx, wy; ToWorld(x, y, wx, wy);
     HandleMouseMove(wx, wy);
+}
+
+void OnMouseDrag(int x, int y) {
+    float wx, wy; ToWorld(x, y, wx, wy);
+    HandleMouseDrag(wx, wy);
 }
 
 void OnMouseButton(int button, int state, int x, int y) {

@@ -17,22 +17,21 @@ const int WINDOW_W  = 960;
 const int WINDOW_H  = 720;
 const int FRAME_MS  = 16;          // ~60 frames per second
 
-// Player body: a 20 x 10 rectangle (half sizes below), transformed every frame.
-const float PLAYER_HALF_W = 10.0f;
+// Player body: 10 x 10 collision box (half sizes below) for the Small Lab Robot.
+const float PLAYER_HALF_W = 5.0f;
 const float PLAYER_HALF_H = 5.0f;
 
 const float MOVE_SPEED  = 60.0f;   // units per second
-const float ROT_SPEED   = 110.0f;  // degrees per second
-const float SCALE_SPEED = 0.9f;    // scale units per second
-const float SHEAR_SPEED = 1.2f;    // shear units per second
 
-const float MIN_SCALE   = 0.5f;
-const float MAX_SCALE   = 2.0f;
-const float MAX_SHEAR   = 1.5f;
-const float HEAVY_SCALE = 1.5f;    // scale needed to press a heavy plate
-
-const int   START_LIVES = 3;
-const int   ROOM_COUNT  = 6;
-const float PI_F        = 3.14159265f;
+const int   START_LIVES          = 3;
+const int   ROOM_COUNT           = 4;
+const float MAX_HEALTH           = 100.0f;
+const float LOW_HEALTH_THRESHOLD = 20.0f;
+const float LASER_DAMAGE_RATE    = 20.0f;   // health lost per second under enemy laser
+const float STATIC_LASER_DPS     = 45.0f;   // health lost per second in static blinking laser
+const float ENEMY_DETECT_RANGE   = 76.0f;   // patrol robot detection radius
+const float ENEMY_LASER_RANGE    = 88.0f;   // max patrol robot laser reach
+const float PUZZLE_TIME_LIMIT    = 10.0f;   // initial solving time per puzzle (adjustable)
+const float PI_F                 = 3.14159265f;
 
 #endif

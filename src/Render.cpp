@@ -82,17 +82,10 @@ static void FillSprite(const Sprite8& s, const Rect& r, float alpha = 1.0f, char
 
 void DrawPlayer(const Player& p) {
     if (p.invuln > 0.0f && ((int)(p.invuln * 10.0f) % 2) == 0) return;   // blink after respawn
+    float bob = p.moving ? 0.5f * fabsf(sinf(gGame.animTime * 12.0f)) : 0.0f;
     glPushMatrix();
-        glTranslatef(p.x, p.y, 0);                 // translation
-        glRotatef(p.rot, 0, 0, 1);                 // rotation
-        glScalef(p.flip ? -1.0f : 1.0f, 1, 1);     // reflection = Scale(-1, 1)
-        GLfloat shear[16] = { 1, 0, 0, 0,          // shear (column-major, like Lab 5)
-                              p.shear, 1, 0, 0,
-                              0, 0, 1, 0,
-                              0, 0, 0, 1 };
-        glMultMatrixf(shear);
-        glScalef(p.scale, p.scale, 1);             // scaling
-        DrawPlayerSprite();
+        glTranslatef(p.x, p.y + bob, 0);
+        DrawSmallLabRobot(p.facing, p.moving, gGame.animTime);
     glPopMatrix();
 }
 
@@ -122,12 +115,9 @@ void DrawRoom(const Room& rm, float roomTime, float animTime) {
     DrawQuad(0, 0, WORLD_W, WORLD_H);
     glCallList(gBackgroundList);
 
-    for (size_t i = 0; i < rm.switches.size(); i++) {           // plates and scanners (floor level)
+    for (size_t i = 0; i < rm.switches.size(); i++) {           // floor plates
         const Switch& s = rm.switches[i];
-        if (s.type == SWITCH_HEAVY)       FillSprite(SPR_HEAVY,  s.r, 1.0f, s.active ? 'y' : 0, 'g');
-        else if (s.type == SWITCH_PLATE)  FillSprite(SPR_PLATE,  s.r, 1.0f, s.active ? 'b' : 0, 'c');
-        else if (s.type == SWITCH_MIRROR) FillSprite(SPR_MIRROR, s.r, 1.0f, s.active ? 'p' : 0, 'w');
-        else                              FillSprite(SPR_NORMAL, s.r, 1.0f, s.active ? 'g' : 0, 'w');
+        FillSprite(SPR_PLATE, s.r, 1.0f, s.active ? 'b' : 0, 'c');
     }
     FillSprite((int)(animTime * 3.0f) % 2 ? SPR_EXIT2 : SPR_EXIT1, rm.exitRect);
 
@@ -140,9 +130,42 @@ void DrawRoom(const Room& rm, float roomTime, float animTime) {
         FillSprite(SPR_GATE, rm.gates[i].r, rm.gates[i].open ? 0.18f : 1.0f);
     for (size_t i = 0; i < rm.doors.size(); i++)
         FillSprite(SPR_DOOR, rm.doors[i].r, rm.doors[i].open ? 0.18f : 1.0f);
+    if (rm.finalGate.r.w > 0) {
+        FillSprite(SPR_GATE, rm.finalGate.r, rm.finalGate.unlocked ? 0.18f : 1.0f,
+                   rm.finalGate.unlocked ? 0 : 'p', rm.finalGate.unlocked ? 0 : 'y');
+        if (!rm.finalGate.unlocked) {
+            float pulse = 0.6f + 0.4f * sinf(animTime * 5.0f);
+            glColor4f(0.25f, 0.90f, 1.0f, 0.35f * pulse);
+            DrawQuad(rm.finalGate.r.x - 1, rm.finalGate.r.y - 1, rm.finalGate.r.w + 2, rm.finalGate.r.h + 2);
+        }
+    }
     for (size_t i = 0; i < rm.lasers.size(); i++) DrawLaser(rm.lasers[i], roomTime, animTime);
-    for (size_t i = 0; i < rm.drones.size(); i++)
-        DrawSprite8(((int)(animTime * 6.0f) % 2) ? SPR_DRONE1 : SPR_DRONE2, rm.drones[i].r.x, rm.drones[i].r.y);
+    for (size_t i = 0; i < rm.robots.size(); i++) {
+        const PatrolRobot& rb = rm.robots[i];
+        if (rb.state == 2 && rb.laserOn) {
+            glColor4f(1.0f, 0.15f, 0.15f, 0.45f);
+            glLineWidth(4.0f);
+            glBegin(GL_LINES);
+                glVertex2f(rb.pos.x, rb.pos.y);
+                glVertex2f(rb.aimEnd.x, rb.aimEnd.y);
+            glEnd();
+            glColor3f(1.0f, 0.85f, 0.65f);
+            glLineWidth(1.5f);
+            glBegin(GL_LINES);
+                glVertex2f(rb.pos.x, rb.pos.y);
+                glVertex2f(rb.aimEnd.x, rb.aimEnd.y);
+            glEnd();
+            glLineWidth(1.0f);
+            glColor3f(1.0f, 0.4f, 0.2f);
+            DrawQuad(rb.aimEnd.x - 1.5f, rb.aimEnd.y - 1.5f, 3.0f, 3.0f);
+        }
+        DrawSprite8(((int)(animTime * 6.0f) % 2) ? SPR_ROBOT1 : SPR_ROBOT2, rb.pos.x - 4.0f, rb.pos.y - 4.0f);
+        if (rb.state == 1) {
+            DrawTextCentered("!", rb.pos.x, rb.pos.y + 7.0f, 1.0f, 1.0f, 0.9f, 0.2f);
+        } else if (rb.state == 2) {
+            DrawTextCentered("!", rb.pos.x, rb.pos.y + 7.0f, 1.0f, 1.0f, 0.25f, 0.25f);
+        }
+    }
 }
 
 void DrawWorld() {
@@ -150,16 +173,32 @@ void DrawWorld() {
     DrawPlayer(gGame.player);
 }
 
+static void DrawLowHealthBorder() {
+    float pulse = 0.45f + 0.35f * sinf(gGame.animTime * 9.0f);
+    glColor4f(0.95f, 0.08f, 0.08f, pulse);
+    float b = 6.0f;
+    DrawQuad(0, 0, WORLD_W, b);                 // bottom
+    DrawQuad(0, WORLD_H - b, WORLD_W, b);       // top
+    DrawQuad(0, b, b, WORLD_H - 2 * b);         // left
+    DrawQuad(WORLD_W - b, b, b, WORLD_H - 2 * b);// right
+}
+
 void RenderFrame() {
     Game& g = gGame;
     switch (g.state) {
-        case STATE_MENU:  DrawMenuScreen(); break;
-        case STATE_HELP:  DrawHelpScreen(); break;
-        case STATE_INTRO: DrawWorld(); DrawHUD(); DrawIntroOverlay(); break;
-        case STATE_PLAYING: DrawWorld(); DrawHUD(); break;
-        case STATE_PAUSED:  DrawWorld(); DrawHUD(); DrawPauseOverlay(); break;
+        case STATE_MENU:     DrawMenuScreen(); break;
+        case STATE_SETTINGS: DrawSettingsScreen(); break;
+        case STATE_HELP:     DrawHelpScreen(); break;
+        case STATE_INTRO:    DrawWorld(); DrawHUD(); DrawIntroOverlay(); break;
+        case STATE_PLAYING:  DrawWorld(); DrawHUD(); break;
+        case STATE_PUZZLE:   DrawWorld(); DrawHUD(); DrawPuzzleOverlay(); break;
+        case STATE_PAUSED:   DrawWorld(); DrawHUD(); DrawPauseOverlay(); break;
         case STATE_GAMEOVER: DrawWorld(); DrawHUD(); DrawGameOverScreen(); break;
-        case STATE_WIN: DrawWinScreen(); break;
+        case STATE_WIN:      DrawWinScreen(); break;
     }
-    if (g.flashTimer > 0.0f) DrawOverlay(1.0f, 0.1f, 0.1f, g.flashTimer * 0.9f);
+    if ((g.state == STATE_PLAYING || g.state == STATE_PUZZLE) &&
+        g.player.health > 0.0f && g.player.health <= LOW_HEALTH_THRESHOLD) {
+        DrawLowHealthBorder();
+    }
+    if (g.flashTimer > 0.0f) DrawOverlay(1.0f, 0.1f, 0.1f, g.flashTimer * 0.8f);
 }

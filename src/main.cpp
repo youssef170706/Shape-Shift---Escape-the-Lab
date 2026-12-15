@@ -45,7 +45,7 @@ void InitGraphics(int argc, char* argv[]) {
     glutSpecialUpFunc(OnSpecialKeyRelease);
     glutMouseFunc(OnMouseButton);
     glutPassiveMotionFunc(OnMouseMove);
-    glutMotionFunc(OnMouseMove);
+    glutMotionFunc(OnMouseDrag);
     glutIgnoreKeyRepeat(1);
     CreateGamePopupMenu();
 

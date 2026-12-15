@@ -32,6 +32,7 @@ enum Wave { W_SINE, W_SQUARE, W_TRI, W_SAW, W_NOISE };
 static std::vector<short> gSfx[SND_COUNT];
 static std::vector<short> gTrack[MUSIC_COUNT];
 static bool gMusicOn = true, gSfxOn = true, gReady = false;
+static float gMasterVol = 0.8f, gMusicVol = 0.6f;
 
 /* ------------------------------ synthesis ------------------------------ */
 static unsigned int gSeed = 12345u;
@@ -86,10 +87,16 @@ static void BuildSfx(int id, std::vector<short>& out) {
                               Tone(b, 0.18f, 0.18f, 600, 900, W_SQUARE, 0.2f); break;
         case SND_GATE:        Tone(b, 0, 0.35f, 300, 1000, W_SAW, 0.3f, 0.6f); Tone(b, 0.2f, 0.2f, 1000, 1000, W_SINE, 0.3f); break;
         case SND_PLATE:       Tone(b, 0, 0.05f, 440, 440, W_SQUARE, 0.3f); Tone(b, 0.05f, 0.08f, 660, 660, W_SQUARE, 0.3f); break;
-        case SND_TRANSFORM:   Tone(b, 0, 0.035f, 330, 400, W_TRI, 0.35f); break;
         case SND_BLOCKED:     Tone(b, 0, 0.14f, 110, 90, W_SQUARE, 0.4f); break;
         case SND_BUMP:        Tone(b, 0, 0.07f, 120, 60, W_SINE, 0.7f); Tone(b, 0, 0.02f, 0, 0, W_NOISE, 0.2f); break;
-        case SND_HURT:        Tone(b, 0, 0.18f, 0, 0, W_NOISE, 0.4f); Tone(b, 0, 0.40f, 500, 70, W_SAW, 0.5f, 0.8f); break;
+        case SND_DAMAGE:      Tone(b, 0, 0.07f, 340, 140, W_SAW, 0.45f); Tone(b, 0, 0.06f, 0, 0, W_NOISE, 0.25f); break;
+        case SND_LOSE_HEART:  Tone(b, 0, 0.14f, 440, 220, W_SAW, 0.5f); Tone(b, 0.12f, 0.22f, 220, 95, W_TRI, 0.6f); break;
+        case SND_ENEMY_DETECT:Tone(b, 0, 0.06f, 620, 880, W_SQUARE, 0.35f); Tone(b, 0.06f, 0.09f, 980, 1180, W_SQUARE, 0.35f); break;
+        case SND_ENEMY_LASER: Tone(b, 0, 0.12f, 1100, 260, W_SAW, 0.35f); Tone(b, 0, 0.04f, 0, 0, W_NOISE, 0.15f); break;
+        case SND_LOW_HEALTH:  Tone(b, 0, 0.08f, 880, 880, W_SQUARE, 0.35f); Tone(b, 0.12f, 0.08f, 660, 660, W_SQUARE, 0.35f); break;
+        case SND_PUZZLE_OK:   Tone(b, 0, 0.07f, 523, 523, W_TRI, 0.5f); Tone(b, 0.07f, 0.07f, 659, 659, W_TRI, 0.5f);
+                              Tone(b, 0.14f, 0.14f, 784, 1046, W_TRI, 0.55f); break;
+        case SND_PUZZLE_WRONG:Tone(b, 0, 0.16f, 160, 110, W_SAW, 0.45f); Tone(b, 0.08f, 0.16f, 130, 90, W_SQUARE, 0.3f); break;
         case SND_ROOM_DONE: {
             int n[4] = { 60, 64, 67, 72 };
             for (int i = 0; i < 4; i++) Tone(b, i * 0.1f, 0.12f, Midi(n[i] + 12), Midi(n[i] + 12), W_SQUARE, 0.3f);
@@ -143,9 +150,7 @@ static void BuildTrack(std::vector<short>& out, int bpm, const Bar bars[8], bool
 static void BuildAll() {
     for (int i = 0; i < SND_COUNT; i++) BuildSfx(i, gSfx[i]);
     const Bar game[8] = { {45, true}, {45, true}, {41, false}, {41, false}, {48, false}, {48, false}, {43, false}, {43, false} };
-    const Bar menu[8] = { {45, true}, {41, false}, {48, false}, {43, false}, {45, true}, {41, false}, {43, false}, {45, true} };
     BuildTrack(gTrack[MUSIC_GAME], 132, game, true, 0.10f);
-    BuildTrack(gTrack[MUSIC_MENU], 84, menu, false, 0.14f);
 }
 
 /* ------------------------------ file export (developer utility) ------------------------------ */
@@ -162,18 +167,25 @@ static void WriteWav(const char* path, const std::vector<short>& d) {
 }
 
 void ExportWavs(const char* folder) {
-    static const char* names[] = { "menu_move", "menu_select", "key", "door", "gate", "plate", "transform",
-                                   "blocked", "bump", "hurt", "room_done", "win", "gameover" };
+    static const char* names[] = {
+        "menu_move", "menu_select", "key", "door", "gate", "plate", "blocked", "bump",
+        "damage", "lose_heart", "enemy_detect", "enemy_laser", "low_health",
+        "puzzle_ok", "puzzle_wrong", "room_done", "win", "gameover"
+    };
     if (gSfx[0].empty()) BuildAll();
     char path[256];
     for (int i = 0; i < SND_COUNT; i++) { snprintf(path, sizeof(path), "%s/%s.wav", folder, names[i]); WriteWav(path, gSfx[i]); }
     snprintf(path, sizeof(path), "%s/music_game.wav", folder); WriteWav(path, gTrack[MUSIC_GAME]);
-    snprintf(path, sizeof(path), "%s/music_menu.wav", folder); WriteWav(path, gTrack[MUSIC_MENU]);
 }
 
 /* ------------------------------ mixer + playback ------------------------------ */
 bool MusicEnabled() { return gMusicOn; }
 bool SfxEnabled()   { return gSfxOn; }
+static float ClampVol(float v) { return v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v); }
+void SetMasterVolume(float v) { gMasterVol = ClampVol(v); }
+float GetMasterVolume()       { return gMasterVol; }
+void SetMusicVolume(float v)  { gMusicVol = ClampVol(v); }
+float GetMusicVolume()        { return gMusicVol; }
 
 #ifdef _WIN32
 static const int NBUF = 4, BUFSAMPLES = 1024, MAX_VOICES = 9;     // voice 0 = music, 1..8 = effects
@@ -195,7 +207,14 @@ static void FillBuffer(short* out) {
         for (int v = 0; v < MAX_VOICES; v++) {
             Voice& vc = gVoices[v];
             if (!vc.active) continue;
-            if (v != 0 || gMusicOn) mix += (vc.data[vc.pos] * vc.vol) >> 8;
+            if (v == 0) {
+                if (gMusicOn) {
+                    float gain = gMasterVol * gMusicVol;
+                    mix += (int)(((vc.data[vc.pos] * vc.vol) >> 8) * gain);
+                }
+            } else {
+                mix += (int)(((vc.data[vc.pos] * vc.vol) >> 8) * gMasterVol);
+            }
             if (++vc.pos >= vc.len) { if (vc.loop) vc.pos = 0; else vc.active = false; }
         }
         if (mix > 32767) mix = 32767;
